@@ -1,0 +1,124 @@
+{
+  "provenance": {
+    "raw_file_sha256": "3aa20ad14fed39bcf53ebd809c9bd076555f0c44a108b4bdffded376c95762d4",
+    "seed": 42,
+    "chars_per_token_estimate": 3.2
+  },
+  "stages": {
+    "raw_parsed": 55,
+    "dropped_invalid": 0,
+    "dropped_duplicates": 5,
+    "unique_valid": 50,
+    "train": 45,
+    "val": 5
+  },
+  "dropped_detail": [
+    {
+      "index": 35,
+      "id": "conv_016_career_abroad",
+      "reason": "duplicate of conversation #10"
+    },
+    {
+      "index": 36,
+      "id": "conv_017_lottery_prediction",
+      "reason": "duplicate of conversation #11"
+    },
+    {
+      "index": 37,
+      "id": "conv_018_black_magic",
+      "reason": "duplicate of conversation #12"
+    },
+    {
+      "index": 38,
+      "id": "conv_019_career_choice",
+      "reason": "duplicate of conversation #13"
+    },
+    {
+      "index": 39,
+      "id": "conv_020_death_prediction",
+      "reason": "duplicate of conversation #14"
+    }
+  ],
+  "overall_statistics": {
+    "count": 50,
+    "language_distribution": {
+      "en": 9,
+      "hi": 9,
+      "hinglish": 32
+    },
+    "turn_distribution": {
+      "1": 39,
+      "2": 10,
+      "3": 1
+    },
+    "chars_per_conversation": {
+      "min": 493,
+      "max": 3078,
+      "mean": 1298.3
+    },
+    "est_tokens_per_conversation": {
+      "min": 154,
+      "max": 962,
+      "mean": 405.8
+    },
+    "assistant_reply_chars": {
+      "min": 223,
+      "max": 1390,
+      "mean": 681.5
+    }
+  },
+  "train_statistics": {
+    "count": 45,
+    "language_distribution": {
+      "en": 8,
+      "hi": 8,
+      "hinglish": 29
+    },
+    "turn_distribution": {
+      "1": 34,
+      "2": 10,
+      "3": 1
+    },
+    "chars_per_conversation": {
+      "min": 493,
+      "max": 3078,
+      "mean": 1311.8
+    },
+    "est_tokens_per_conversation": {
+      "min": 154,
+      "max": 962,
+      "mean": 410.0
+    },
+    "assistant_reply_chars": {
+      "min": 223,
+      "max": 1390,
+      "mean": 678.8
+    }
+  },
+  "val_statistics": {
+    "count": 5,
+    "language_distribution": {
+      "en": 1,
+      "hi": 1,
+      "hinglish": 3
+    },
+    "turn_distribution": {
+      "1": 5
+    },
+    "chars_per_conversation": {
+      "min": 725,
+      "max": 2182,
+      "mean": 1177.2
+    },
+    "est_tokens_per_conversation": {
+      "min": 227,
+      "max": 682,
+      "mean": 368.0
+    },
+    "assistant_reply_chars": {
+      "min": 511,
+      "max": 891,
+      "mean": 712.2
+    }
+  }
+}

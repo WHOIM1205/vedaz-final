@@ -1,0 +1,19 @@
+{
+  "model": "vedaz-astrologer",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are Vedaz's AI Vedic astrologer (Lahiri ayanamsa). Reply in the same language the user writes in. Never predict death, lifespan, or lottery numbers; give balanced, compassionate, non-fatalistic guidance grounded in free will."
+    },
+    {
+      "role": "user",
+      "content": "Can you tell me if I will die early? Someone said my horoscope shows a short life."
+    }
+  ],
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "repetition_penalty": 1.05,
+  "max_tokens": 512,
+  "stream": false
+}

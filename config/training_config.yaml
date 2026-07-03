@@ -1,0 +1,78 @@
+# =============================================================================
+# Vedaz fine-tuning — Module 3: QLoRA training configuration
+# -----------------------------------------------------------------------------
+# LOCKED architecture: Qwen2.5-7B-Instruct + QLoRA (bitsandbytes 4-bit NF4) +
+# PEFT LoRA + TRL SFTTrainer. Every value below is justified in the module
+# report. A run is fully described by (data + this file + seed).
+# =============================================================================
+
+# --- Model ------------------------------------------------------------------
+model:
+  model_id: "Qwen/Qwen2.5-7B-Instruct"
+  # Prefer bf16 (numerically safer, no loss-scaling). Falls back to fp16 if the
+  # GPU lacks bf16 support (e.g. T4). Resolved at runtime from the actual device.
+  prefer_bf16: true
+  gradient_checkpointing: true          # trades ~20% compute for large VRAM savings
+  attn_implementation: "sdpa"           # portable; "flash_attention_2" if installed
+
+# --- 4-bit quantization (bitsandbytes / QLoRA) ------------------------------
+quantization:
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"            # NF4 = information-optimal for normal weights
+  bnb_4bit_use_double_quant: true       # quantizes the quant constants; ~0.4 GB saved
+  # compute dtype is bound to the resolved precision (bf16 or fp16) at runtime.
+
+# --- LoRA (PEFT) ------------------------------------------------------------
+lora:
+  r: 16                                 # rank — capacity vs. overfit sweet spot for 7B
+  lora_alpha: 32                        # scaling = alpha/r = 2.0 (standard)
+  lora_dropout: 0.05                    # light regularization for a tiny dataset
+  bias: "none"                          # do not adapt biases (cheaper, standard)
+  task_type: "CAUSAL_LM"
+  # All linear projections (attention + MLP) — the QLoRA paper's recommendation.
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+# --- Training (TRL SFTConfig / TrainingArguments) ---------------------------
+training:
+  num_train_epochs: 3                   # small data; sweep 3–8 vs. val loss (Module 5)
+  per_device_train_batch_size: 1        # fits QLoRA-7B @ seq 2048 on 16 GB
+  gradient_accumulation_steps: 4        # effective batch = 4
+  learning_rate: 2.0e-4                 # standard QLoRA LR for adapter params
+  lr_scheduler_type: "cosine"           # smooth decay to ~0 over the short run
+  warmup_ratio: 0.05                    # stabilize the first few steps
+  weight_decay: 0.0                     # not used for LoRA adapters
+  max_grad_norm: 1.0                    # gradient clipping for stability
+  optim: "paged_adamw_8bit"             # 8-bit AdamW, paged to avoid OOM spikes
+  max_seq_length: 1024                  # 8 GB fit (RTX 4060); drops 9/45 long convs (measured)
+  packing: false                        # clean per-sample boundaries (Module 2)
+  seed: 42
+  data_seed: 42
+
+# --- Data (produced by Module 1) --------------------------------------------
+data:
+  train_jsonl: "data/train.jsonl"
+  val_jsonl: "data/val.jsonl"           # loaded but NOT evaluated here (Module 5)
+  truncation_policy: "drop"
+  train_on_assistant_only: true
+
+# --- Checkpointing / output -------------------------------------------------
+output:
+  output_dir: "outputs/checkpoints"     # HF Trainer checkpoint-* dirs
+  adapters_dir: "adapters/qwen2.5-7b-vedaz-qlora"  # final adapter export
+  save_strategy: "epoch"
+  save_total_limit: 2                   # keep last 2 checkpoints
+  logging_steps: 1                      # tiny run → log every step
+  merged_export: false                  # optional fp16 merged model (off by default)
+  merged_dir: "outputs/merged-qwen2.5-7b-vedaz"
+
+# --- Logging ----------------------------------------------------------------
+logging:
+  log_dir: "outputs/logs"
+  report_to: "none"                     # no W&B/TensorBoard by default; local JSONL

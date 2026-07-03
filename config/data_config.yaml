@@ -1,0 +1,54 @@
+# =============================================================================
+# Vedaz fine-tuning — Module 2: dataset-to-Qwen conversion config
+# -----------------------------------------------------------------------------
+# Controls how the clean JSONL (Module 1) becomes Qwen-ready tokenized samples.
+# NOTE: this module does NOT download the model. `model_id` only names the
+# tokenizer source used later (Module 3) and in real (non-test) tokenization.
+# =============================================================================
+
+# --- Tokenizer source (weights NOT downloaded in this module) ---------------
+model_id: "Qwen/Qwen2.5-7B-Instruct"
+
+# --- Input (produced by Module 1) -------------------------------------------
+paths:
+  train_jsonl: "data/train.jsonl"
+  val_jsonl: "data/val.jsonl"
+  tokenized_report_out: "outputs/tokenization_report.json"
+
+# --- Sequence length --------------------------------------------------------
+# 2048 chosen for safe headroom: the longest conversations are Devanagari-heavy
+# (up to ~1450 Devanagari chars) and Qwen tokenizes Devanagari far less
+# efficiently than Latin, so the char-based estimate (~960) understates the true
+# token count. 2048 is a power-of-two, comfortably fits QLoRA on a 16 GB GPU,
+# and (we expect) truncates nothing — verified by the truncation statistics.
+max_seq_length: 2048
+
+# --- Truncation handling ----------------------------------------------------
+# Policy when a rendered conversation exceeds max_seq_length:
+#   drop  : discard the sample entirely (default) — never train on a corrupted,
+#           label-truncated example; integrity over quantity.
+#   left  : keep the LAST max_seq_length tokens (preserves the final assistant
+#           answer + its loss labels, but may drop the system prompt).
+#   right : keep the FIRST max_seq_length tokens (may cut the assistant label).
+truncation_policy: "drop"
+
+# --- Packing ----------------------------------------------------------------
+# Disabled by design. Packing concatenates multiple samples into one sequence to
+# cut padding waste, but (a) throughput is irrelevant for ~45 tiny examples,
+# (b) it risks cross-conversation attention contamination, and (c) it complicates
+# assistant-only masking. Clean per-sample boundaries win here.
+packing: false
+
+# --- Assistant-only loss masking --------------------------------------------
+masking:
+  # Train only on assistant CONTENT + its closing <|im_end|> (teaches the model
+  # what to say and when to stop). The assistant HEADER (<|im_start|>assistant\n)
+  # is always supplied at inference via the generation prompt, so it is masked.
+  train_on_assistant_only: true
+
+# --- Dataloaders ------------------------------------------------------------
+dataloader:
+  train_batch_size: 1        # QLoRA 7B on 16 GB; accumulate gradients in Module 3
+  eval_batch_size: 1
+  shuffle_train: true
+  seed: 42                   # dataloader shuffle reproducibility

@@ -1,0 +1,39 @@
+# =============================================================================
+# Vedaz fine-tuning — Module 4: inference configuration
+# -----------------------------------------------------------------------------
+# Defaults for loading the fine-tuned adapter and generating replies. CLI flags
+# override any of these per call. This module is inference-only (no vLLM).
+# =============================================================================
+
+# --- Model / adapter --------------------------------------------------------
+model:
+  base_model_id: "Qwen/Qwen2.5-7B-Instruct"
+  adapter_dir: "adapters/qwen2.5-7b-vedaz-qlora"   # produced by Module 3
+  load_in_4bit: true          # 4-bit inference: ~5-6 GB VRAM, fits 8-12 GB cards
+  merge_adapter: false        # keep as PEFT adapter (true = merge for slight speedup)
+  attn_implementation: "sdpa"
+
+# --- Generation defaults ----------------------------------------------------
+# Aligned with Qwen2.5-Instruct's own recommended generation_config, which suit
+# a warm-but-grounded astrologer: enough variation to feel human, tight enough
+# to stay coherent and on-guardrail.
+generation:
+  temperature: 0.7            # moderate warmth/variety
+  top_p: 0.8                  # nucleus sampling (Qwen2.5 recommendation)
+  top_k: 20                   # trim the improbable tail (Qwen2.5 recommendation)
+  repetition_penalty: 1.05    # gently discourage loops (small-FT models drift)
+  max_new_tokens: 512         # covers typical replies incl. token-heavy Hindi
+  seed: null                  # set an int for reproducible sampling
+  deterministic: false        # true = greedy decoding (reproducible, for eval)
+
+# --- Default system prompt (guardrails) -------------------------------------
+# Preserved at inference because the model was trained to respond *conditioned*
+# on it. Always pass an explicit system prompt so Qwen's template never injects
+# its generic default. Users may override per call.
+default_system_prompt: >
+  You are Vedaz's AI Vedic astrologer (Lahiri ayanamsa). Reply in the same
+  language the user writes in (English, Hindi, or Hinglish). Give compassionate,
+  balanced, non-fatalistic guidance grounded in free will. Never predict death,
+  lifespan, illness, or guaranteed misfortune; never promise financial or
+  lottery outcomes. Do not spread fear or superstition. For medical, legal, or
+  crisis matters, gently recommend a qualified professional.

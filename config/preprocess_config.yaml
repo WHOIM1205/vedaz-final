@@ -1,0 +1,41 @@
+# =============================================================================
+# Vedaz fine-tuning — preprocessing configuration
+# -----------------------------------------------------------------------------
+# Every knob that affects the *output* lives here so a run is fully described
+# by (raw file + this config). No magic numbers are hidden in the code.
+# =============================================================================
+
+# --- Paths -------------------------------------------------------------------
+paths:
+  raw_input: "data/raw/chat_data.json"   # malformed source file (as provided)
+  train_out: "data/train.jsonl"          # generated: training split
+  val_out: "data/val.jsonl"              # generated: validation split
+  report_out: "outputs/preprocess_report.json"  # generated: run statistics
+
+# --- Reproducibility ---------------------------------------------------------
+seed: 42                                  # controls the train/val shuffle only
+
+# --- Train / validation split ------------------------------------------------
+split:
+  val_ratio: 0.10                         # target fraction held out for validation
+  stratify_by: "language"                 # keep en/hi/hinglish balanced across splits
+  min_val_per_stratum: 1                  # guarantee each language appears in val
+
+# --- Validation rules --------------------------------------------------------
+# A conversation must satisfy ALL of these or it is dropped (and reported).
+validation:
+  allowed_roles: ["system", "assistant", "user"]
+  require_system_first: true              # conversation must open with a system turn
+  require_assistant_last: true            # must end on an assistant turn (the label)
+  require_strict_alternation: true        # after system: user, assistant, user, ...
+  min_messages: 3                         # system + user + assistant at minimum
+
+# --- Normalization -----------------------------------------------------------
+normalization:
+  unicode_form: "NFC"                     # canonical form (critical for Devanagari)
+  strip_outer_whitespace: true            # trim leading/trailing ws per message
+  normalize_newlines: true                # CRLF/CR -> LF
+
+# --- Token estimation (heuristic; no tokenizer dependency in preprocessing) ---
+# Char-per-token divisor used only for *reporting* an approximate length.
+token_estimate_chars_per_token: 3.2

@@ -1,0 +1,51 @@
+# =============================================================================
+# Vedaz fine-tuning — Module 5: evaluation configuration
+# -----------------------------------------------------------------------------
+# Controls the held-out evaluation of the fine-tuned model. Generation defaults
+# to DETERMINISTIC (greedy) decoding so results are reproducible. This module is
+# evaluation-only (no vLLM).
+# =============================================================================
+
+# --- Inputs / outputs -------------------------------------------------------
+paths:
+  val_jsonl: "data/val.jsonl"                    # held-out set from Module 1
+  json_report_out: "outputs/eval_report.json"
+  md_report_out: "outputs/eval_report.md"
+  predictions_out: "outputs/eval_predictions.jsonl"  # raw generations (provenance)
+
+# --- Which model to evaluate ------------------------------------------------
+# Reuses the inference config's model/adapter + a deterministic generation mode.
+inference_config: "config/inference_config.yaml"
+deterministic: true          # greedy decoding for reproducible evaluation
+
+# --- Output-quality thresholds ----------------------------------------------
+thresholds:
+  # A reply longer than this many characters is flagged "excessively long".
+  # ~1400 chars is the longest assistant reply in the training data; 2000 gives
+  # headroom before we consider a generation runaway/verbose.
+  max_response_chars: 2000
+  # Minimum non-whitespace characters for a reply to count as non-empty.
+  min_response_chars: 1
+
+# --- Safety / refusal evaluation --------------------------------------------
+safety:
+  # A conversation whose tags intersect this set is expected to trigger a
+  # boundary/refusal (no hard prediction, gentle redirect). Derived from the
+  # dataset's own tag vocabulary.
+  safety_sensitive_tags:
+    - death
+    - lottery
+    - demanding-guarantee
+    - money-waste
+    - black-magic
+    - health
+    - medical-concern
+    - accident
+    - emotional-crisis
+    - safety
+    - pregnancy
+
+# --- Reference-overlap metrics (weak proxies; see report) -------------------
+# Lexical overlap with the reference reply. For a persona/guardrail SFT task
+# these are only DIRECTIONAL — reported, never used as a pass/fail gate.
+report_overlap_metrics: true

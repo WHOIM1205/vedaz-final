@@ -1,0 +1,56 @@
+# =============================================================================
+# docker-compose for the Vedaz vLLM serving stack.
+# Requires the NVIDIA Container Toolkit on the host (GPU passthrough).
+#
+#   Merged model (default):  MODEL_HOST_DIR=/abs/path/to/merged-model docker compose up
+#   LoRA adapter mode:        set SERVE_MODE=lora and ADAPTER_HOST_DIR + BASE_MODEL_ID
+# =============================================================================
+services:
+  vedaz-vllm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: vedaz-vllm:0.6.3
+    container_name: vedaz-vllm
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      # Path *inside the container* (matches the volume mount below).
+      MODEL_PATH: "/models/merged-qwen2.5-7b-vedaz"
+      ADAPTER_PATH: "/models/qwen2.5-7b-vedaz-qlora"
+      SERVE_MODE: "${SERVE_MODE:-merged}"
+      BASE_MODEL_ID: "${BASE_MODEL_ID:-Qwen/Qwen2.5-7B-Instruct}"
+      SERVED_MODEL_NAME: "${SERVED_MODEL_NAME:-vedaz-astrologer}"
+      MAX_MODEL_LEN: "${MAX_MODEL_LEN:-4096}"
+      GPU_MEM_UTIL: "${GPU_MEM_UTIL:-0.90}"
+      TENSOR_PARALLEL_SIZE: "${TENSOR_PARALLEL_SIZE:-1}"
+      DTYPE: "${DTYPE:-auto}"
+      QUANTIZATION: "${QUANTIZATION:-}"
+      # Set VLLM_API_KEY in a .env file to require bearer-token auth.
+      VLLM_API_KEY: "${VLLM_API_KEY:-}"
+      # HuggingFace cache (for base-model download in LoRA mode).
+      HF_HOME: "/root/.cache/huggingface"
+    volumes:
+      # Mount the local model directory (merged export and/or adapter) read-only.
+      - "${MODEL_HOST_DIR:-../outputs/merged-qwen2.5-7b-vedaz}:/models/merged-qwen2.5-7b-vedaz:ro"
+      - "${ADAPTER_HOST_DIR:-../adapters/qwen2.5-7b-vedaz-qlora}:/models/qwen2.5-7b-vedaz-qlora:ro"
+      - "hf-cache:/root/.cache/huggingface"
+    # Shared memory: vLLM/NCCL need more than Docker's 64 MB default.
+    shm_size: "8gb"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: ["gpu"]
+    healthcheck:
+      test: ["CMD", "/app/healthcheck.sh"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 180s   # first start loads weights; allow generous warmup
+
+volumes:
+  hf-cache:

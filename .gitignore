@@ -1,0 +1,59 @@
+# =============================================================================
+# .gitignore — Vedaz fine-tuning
+# Keep source, configs, tests, docs, and the small deterministic data splits.
+# Never commit model weights, checkpoints, caches, or large run artifacts.
+# =============================================================================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# --- Test / tooling caches ---
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- Model weights & adapters (produced by training; keep out of git) ---
+adapters/**
+!adapters/.gitkeep
+*.safetensors
+*.bin
+*.pt
+*.gguf
+
+# --- Merged / checkpoint outputs & logs ---
+outputs/checkpoints/
+outputs/logs/
+outputs/merged-*/
+outputs/*.log
+outputs/eval_predictions.jsonl
+# Keep the small, human-readable reports for provenance:
+!outputs/preprocess_report.json
+!outputs/tokenization_report.json
+!outputs/eval_report.json
+!outputs/eval_report.md
+
+# --- HuggingFace / caches ---
+.cache/
+hf-cache/
+*.lock
+
+# --- OS / editor cruft ---
+.DS_Store
+*:Zone.Identifier
+*.swp
+.idea/
+.vscode/
+
+# --- Local env / secrets ---
+.env
+serving/.env

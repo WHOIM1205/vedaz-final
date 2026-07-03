@@ -1,0 +1,32 @@
+# =============================================================================
+# Vedaz fine-tuning — dependencies (pinned for reproducibility)
+# -----------------------------------------------------------------------------
+# Tiers, lightest first:
+#   CPU-only  : PyYAML + pytest run preprocessing, tokenization logic, the
+#               evaluation framework, and the full 149-test suite (no GPU).
+#   GPU       : the training/inference stack (torch/transformers/peft/trl/…).
+#   Serving   : vLLM — normally via the Docker image in serving/ (see
+#               hosting_vllm.md); the optional pin below is for local runs.
+# torch/transformers/etc. are imported LAZILY, so the CPU tier needs none of them.
+# =============================================================================
+
+# --- CPU tier: data pipeline + evaluation framework ---
+PyYAML==6.0.3          # config loading
+
+# --- Module 3: QLoRA training (requires a CUDA GPU) ---
+# Install a CUDA-matched torch build first, e.g.:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+torch>=2.4,<2.6            # base tensor framework (CUDA build)
+transformers==4.46.2      # model + tokenizer + TrainingArguments
+peft==0.13.2              # LoRA adapters
+trl==0.12.1               # SFTTrainer / SFTConfig
+bitsandbytes==0.44.1      # 4-bit NF4 quantization + 8-bit paged AdamW
+accelerate==1.1.1         # device placement / mixed precision
+datasets==3.1.0           # in-memory Dataset for the trainer
+sentencepiece==0.2.0      # tokenizer backend
+
+# --- Dev / test ---
+pytest==9.0.2             # unit tests
+
+# --- Serving tier (optional; prefer the Docker image in serving/) ---
+# vllm==0.6.3.post1       # uncomment for a local (non-Docker) vLLM server

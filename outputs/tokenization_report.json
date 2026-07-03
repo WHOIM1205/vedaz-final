@@ -1,0 +1,53 @@
+{
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "max_seq_length": 2048,
+  "truncation_policy": "drop",
+  "train": {
+    "count": 45,
+    "max_seq_length": 2048,
+    "token_length": {
+      "min": 138,
+      "max": 1964,
+      "mean": 673.2,
+      "p50": 494,
+      "p90": 1430,
+      "p99": 1964
+    },
+    "num_over_limit": 0,
+    "over_limit_ids": [],
+    "trainable_tokens": {
+      "min": 81,
+      "max": 1516,
+      "mean": 465.5,
+      "total": 20948
+    }
+  },
+  "val": {
+    "count": 5,
+    "max_seq_length": 2048,
+    "token_length": {
+      "min": 164,
+      "max": 1123,
+      "mean": 659.2,
+      "p50": 714,
+      "p90": 1123,
+      "p99": 1123
+    },
+    "num_over_limit": 0,
+    "over_limit_ids": [],
+    "trainable_tokens": {
+      "min": 93,
+      "max": 794,
+      "mean": 480.6,
+      "total": 2403
+    }
+  },
+  "kept": {
+    "train": 45,
+    "val": 5
+  },
+  "dropped_ids": {
+    "train": [],
+    "val": []
+  }
+}
