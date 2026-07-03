@@ -293,6 +293,17 @@ python scripts/validate_serving.py             # static serving validation
 
 ---
 
+---
+
+## Trained LoRA Adapter
+
+The project includes the complete fine-tuning pipeline, training scripts, inference, evaluation, and serving configuration.
+
+The trained LoRA adapter (`adapter_model.safetensors`) is **not included in this repository** because GitHub does not allow files larger than **100 MB** in a standard repository.
+
+The adapter was successfully generated and evaluated during training (approximately **155 MB**). If required for review, it can be shared separately through Google Drive, Hugging Face Hub, or Git LFS.
+
+
 ## 11. Troubleshooting
 
 | Symptom | Fix |
